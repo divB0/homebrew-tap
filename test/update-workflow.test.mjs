@@ -9,3 +9,8 @@ test("installs from the registered tap checkout without copying the formula onto
   assert.match(workflow, /brew install --build-from-source divB0\/tap\/gitvaulty/);
   assert.doesNotMatch(workflow, /cp Formula\/gitvaulty\.rb/);
 });
+
+test("pushes the generated formula to main without relying on an upstream", () => {
+  assert.match(workflow, /git push origin HEAD:main/);
+  assert.doesNotMatch(workflow, /^\s+git push\s*$/m);
+});
