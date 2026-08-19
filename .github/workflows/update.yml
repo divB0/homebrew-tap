@@ -35,7 +35,11 @@ jobs:
       - if: steps.changes.outputs.changed == 'true'
         run: brew style Formula/gitvaulty.rb
       - if: steps.changes.outputs.changed == 'true'
-        run: brew tap --custom-remote divB0/tap "$GITHUB_WORKSPACE"
+        run: |
+          validation_tap="$RUNNER_TEMP/homebrew-tap"
+          git clone --no-hardlinks "$GITHUB_WORKSPACE" "$validation_tap"
+          cp Formula/gitvaulty.rb "$validation_tap/Formula/gitvaulty.rb"
+          brew tap --custom-remote divB0/tap "$validation_tap"
       - if: steps.changes.outputs.changed == 'true'
         run: brew install --build-from-source divB0/tap/gitvaulty
       - if: steps.changes.outputs.changed == 'true'
@@ -47,5 +51,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Formula/gitvaulty.rb
           git commit -m "gitvaulty ${version}"
-          git remote set-url origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
           git push origin HEAD:main
