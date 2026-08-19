@@ -45,10 +45,13 @@ jobs:
       - if: steps.changes.outputs.changed == 'true'
         run: brew test divB0/gitvaulty-validation/gitvaulty
       - if: steps.changes.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           version=$(ruby -ne 'puts $1 if $_ =~ %r{gitvaulty-([0-9]+\.[0-9]+\.[0-9]+)\.tgz}' Formula/gitvaulty.rb)
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Formula/gitvaulty.rb
           git commit -m "gitvaulty ${version}"
+          gh auth setup-git
           git push origin HEAD:main

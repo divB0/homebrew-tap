@@ -16,7 +16,13 @@ test("installs from an isolated copy of the generated tap", () => {
 });
 
 test("pushes from the untouched authenticated checkout without relying on an upstream", () => {
+  assert.match(workflow, /GH_TOKEN: \$\{\{ github\.token \}\}/);
+  assert.match(workflow, /gh auth setup-git/);
   assert.match(workflow, /git push origin HEAD:main/);
   assert.doesNotMatch(workflow, /^\s+git push\s*$/m);
   assert.doesNotMatch(workflow, /git remote set-url origin/);
+  assert.ok(
+    workflow.indexOf("gh auth setup-git") < workflow.indexOf("git push origin HEAD:main"),
+    "Git authentication must be configured before pushing",
+  );
 });
