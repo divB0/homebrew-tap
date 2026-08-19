@@ -11,6 +11,11 @@ test("installs from the registered tap checkout without copying the formula onto
 });
 
 test("pushes the generated formula to main without relying on an upstream", () => {
+  assert.match(workflow, /git remote set-url origin "\$GITHUB_SERVER_URL\/\$GITHUB_REPOSITORY\.git"/);
   assert.match(workflow, /git push origin HEAD:main/);
   assert.doesNotMatch(workflow, /^\s+git push\s*$/m);
+  assert.ok(
+    workflow.indexOf("git remote set-url origin") < workflow.indexOf("git push origin HEAD:main"),
+    "the GitHub origin must be restored before pushing",
+  );
 });
