@@ -37,10 +37,7 @@ jobs:
       - if: steps.changes.outputs.changed == 'true'
         run: brew tap --custom-remote divB0/tap "$GITHUB_WORKSPACE"
       - if: steps.changes.outputs.changed == 'true'
-        run: |
-          tap_repository=$(brew --repository divB0/tap)
-          cp Formula/gitvaulty.rb "$tap_repository/Formula/gitvaulty.rb"
-          brew install --build-from-source divB0/tap/gitvaulty
+        run: brew install --build-from-source divB0/tap/gitvaulty
       - if: steps.changes.outputs.changed == 'true'
         run: brew test divB0/tap/gitvaulty
       - if: steps.changes.outputs.changed == 'true'

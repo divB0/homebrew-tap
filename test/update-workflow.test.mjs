@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const workflow = await readFile(new URL("../.github/workflows/update.yml", import.meta.url), "utf8");
+
+test("installs from the registered tap checkout without copying the formula onto itself", () => {
+  assert.match(workflow, /brew tap --custom-remote divB0\/tap/);
+  assert.match(workflow, /brew install --build-from-source divB0\/tap\/gitvaulty/);
+  assert.doesNotMatch(workflow, /cp Formula\/gitvaulty\.rb/);
+});
