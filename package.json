@@ -1,0 +1,8 @@
+{
+  "name": "gitvaulty-homebrew-tap",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

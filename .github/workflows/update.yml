@@ -1,0 +1,50 @@
+name: Update formula
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-gitvaulty-formula
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - uses: Homebrew/actions/setup-homebrew@8f3d1ec8a696b3b9d9a6c3696b6c73033cab69e4
+      - run: npm test
+      - run: node scripts/update-formula.mjs
+      - id: changes
+        run: |
+          if git diff --quiet -- Formula/gitvaulty.rb; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.changes.outputs.changed == 'true'
+        run: ruby -c Formula/gitvaulty.rb
+      - if: steps.changes.outputs.changed == 'true'
+        run: brew style Formula/gitvaulty.rb
+      - if: steps.changes.outputs.changed == 'true'
+        run: brew tap --custom-remote divB0/tap "$GITHUB_WORKSPACE"
+      - if: steps.changes.outputs.changed == 'true'
+        run: brew install --build-from-source divB0/tap/gitvaulty
+      - if: steps.changes.outputs.changed == 'true'
+        run: brew test divB0/tap/gitvaulty
+      - if: steps.changes.outputs.changed == 'true'
+        run: |
+          version=$(ruby -ne 'puts $1 if $_ =~ %r{gitvaulty-([0-9]+\.[0-9]+\.[0-9]+)\.tgz}' Formula/gitvaulty.rb)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula/gitvaulty.rb
+          git commit -m "gitvaulty ${version}"
+          git push

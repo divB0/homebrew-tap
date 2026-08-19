@@ -1,0 +1,30 @@
+name: Test formula
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - uses: Homebrew/actions/setup-homebrew@8f3d1ec8a696b3b9d9a6c3696b6c73033cab69e4
+      - run: npm test
+      - run: ruby -c Formula/gitvaulty.rb
+      - run: brew style Formula/gitvaulty.rb
+      - run: brew tap --custom-remote divB0/tap "$GITHUB_WORKSPACE"
+      - run: brew install --build-from-source divB0/tap/gitvaulty
+      - run: brew test divB0/tap/gitvaulty
+      - run: gitvaulty --version
