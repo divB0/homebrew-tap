@@ -39,11 +39,11 @@ jobs:
           validation_tap="$RUNNER_TEMP/homebrew-tap"
           git clone --no-hardlinks "$GITHUB_WORKSPACE" "$validation_tap"
           cp Formula/gitvaulty.rb "$validation_tap/Formula/gitvaulty.rb"
-          brew tap --custom-remote divB0/tap "$validation_tap"
+          brew tap --custom-remote divB0/gitvaulty-validation "$validation_tap"
       - if: steps.changes.outputs.changed == 'true'
-        run: brew install --build-from-source divB0/tap/gitvaulty
+        run: brew install --build-from-source divB0/gitvaulty-validation/gitvaulty
       - if: steps.changes.outputs.changed == 'true'
-        run: brew test divB0/tap/gitvaulty
+        run: brew test divB0/gitvaulty-validation/gitvaulty
       - if: steps.changes.outputs.changed == 'true'
         run: |
           version=$(ruby -ne 'puts $1 if $_ =~ %r{gitvaulty-([0-9]+\.[0-9]+\.[0-9]+)\.tgz}' Formula/gitvaulty.rb)
