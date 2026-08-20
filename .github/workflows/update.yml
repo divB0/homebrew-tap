@@ -1,9 +1,17 @@
 name: Update formula
+run-name: Update GitVaulty ${{ inputs.version }} (request ${{ inputs.request_id }})
 
 on:
-  schedule:
-    - cron: "17 */6 * * *"
   workflow_dispatch:
+    inputs:
+      version:
+        description: GitVaulty npm version
+        required: true
+        type: string
+      request_id:
+        description: Unique release request identifier
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -22,7 +30,7 @@ jobs:
           node-version: "24"
       - uses: Homebrew/actions/setup-homebrew@8f3d1ec8a696b3b9d9a6c3696b6c73033cab69e4
       - run: npm test
-      - run: node scripts/update-formula.mjs
+      - run: node scripts/update-formula.mjs --version "${{ inputs.version }}"
       - id: changes
         run: |
           if git diff --quiet -- Formula/gitvaulty.rb; then

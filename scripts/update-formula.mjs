@@ -55,30 +55,56 @@ function validateRelease(release) {
   }
 }
 
-async function latestRelease() {
-  const response = await fetch(`${registryOrigin}/gitvaulty/latest`, {
+export async function releaseForVersion(version, fetchImpl = fetch) {
+  if (!/^\d+\.\d+\.\d+$/.test(version)) {
+    throw new Error(`Unsupported npm version: ${version}`);
+  }
+
+  const response = await fetchImpl(`${registryOrigin}/gitvaulty/${version}`, {
     headers: { accept: "application/json" },
   });
   if (!response.ok) throw new Error(`npm metadata request failed with HTTP ${response.status}.`);
 
   const metadata = await response.json();
-  const version = metadata?.version;
   const tarball = metadata?.dist?.tarball;
-  if (typeof version !== "string" || typeof tarball !== "string") {
+  if (metadata?.version !== version || typeof tarball !== "string") {
     throw new Error("npm metadata did not contain a version and tarball URL.");
   }
 
-  const archive = await fetch(tarball);
+  const expectedTarball = new URL(`/gitvaulty/-/gitvaulty-${version}.tgz`, registryOrigin).href;
+  if (tarball !== expectedTarball) {
+    throw new Error(`Unexpected npm tarball URL: ${tarball}`);
+  }
+
+  const archive = await fetchImpl(tarball);
   if (!archive.ok) throw new Error(`npm tarball request failed with HTTP ${archive.status}.`);
   const bytes = Buffer.from(await archive.arrayBuffer());
   const sha256 = createHash("sha256").update(bytes).digest("hex");
   return { version, tarball, sha256 };
 }
 
+function commandArguments(argv) {
+  const versionIndex = argv.indexOf("--version");
+  const version = versionIndex === -1 ? undefined : argv[versionIndex + 1];
+  if (!version || !/^\d+\.\d+\.\d+$/.test(version)) {
+    throw new Error("Usage: update-formula.mjs --version X.Y.Z [formula-path]");
+  }
+
+  const positional = argv.filter((argument, index) => (
+    index !== versionIndex && index !== versionIndex + 1
+  ));
+  if (positional.length > 1 || positional.some((argument) => argument.startsWith("--"))) {
+    throw new Error("Usage: update-formula.mjs --version X.Y.Z [formula-path]");
+  }
+
+  return { version, formulaPath: positional[0] };
+}
+
 async function main() {
-  const formulaPath = path.resolve(process.argv[2] ?? "Formula/gitvaulty.rb");
+  const args = commandArguments(process.argv.slice(2));
+  const formulaPath = path.resolve(args.formulaPath ?? "Formula/gitvaulty.rb");
   const formula = await readFile(formulaPath, "utf8");
-  const release = await latestRelease();
+  const release = await releaseForVersion(args.version);
   const result = updateFormula(formula, release);
 
   if (!result.changed) {

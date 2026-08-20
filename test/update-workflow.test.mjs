@@ -4,6 +4,14 @@ import test from "node:test";
 
 const workflow = await readFile(new URL("../.github/workflows/update.yml", import.meta.url), "utf8");
 
+test("accepts only exact release dispatches with a unique run name", () => {
+  assert.doesNotMatch(workflow, /^\s+schedule:/m);
+  assert.match(workflow, /^run-name: Update GitVaulty \$\{\{ inputs\.version \}\} \(request \$\{\{ inputs\.request_id \}\}\)$/m);
+  assert.match(workflow, /^\s+version:\n\s+description: GitVaulty npm version\n\s+required: true\n\s+type: string$/m);
+  assert.match(workflow, /^\s+request_id:\n\s+description: Unique release request identifier\n\s+required: true\n\s+type: string$/m);
+  assert.match(workflow, /node scripts\/update-formula\.mjs --version "\$\{\{ inputs\.version \}\}"/);
+});
+
 test("installs from an isolated copy of the generated tap", () => {
   assert.match(workflow, /validation_tap="\$RUNNER_TEMP\/homebrew-tap"/);
   assert.match(workflow, /git clone --no-hardlinks "\$GITHUB_WORKSPACE" "\$validation_tap"/);

@@ -20,6 +20,6 @@ GitVaulty's tested platform-specific SOPS dependency is installed with the packa
 
 ## Updates
 
-The tap checks the npm registry on a schedule. When a new GitVaulty version is published, automation
-updates the formula's exact tarball URL and SHA-256 and validates the installation before committing
-the change.
+GitVaulty's unified release dispatches this tap immediately after the matching npm version is
+published. The updater resolves that exact version, updates the formula's tarball URL and SHA-256,
+and validates the installation before committing the change.
