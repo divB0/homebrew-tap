@@ -1,8 +1,8 @@
 class Gitvaulty < Formula
   desc "Git-backed secret access control for teams and agents"
   homepage "https://github.com/divB0/gitvaulty"
-  url "https://registry.npmjs.org/gitvaulty/-/gitvaulty-3.0.3.tgz"
-  sha256 "541fd2229cb6f6ff3b79498c681a7d606c1eb924ede597185a39204bba72d3f8"
+  url "https://registry.npmjs.org/gitvaulty/-/gitvaulty-4.0.0.tgz"
+  sha256 "5eae429c07ff0e0e03cee42c3fd9647bff56a99a70c34f4f0238dd71e6a89766"
   license "MIT"
 
   depends_on "node"
