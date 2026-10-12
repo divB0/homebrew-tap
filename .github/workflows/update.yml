@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   update:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -46,8 +46,8 @@ jobs:
         run: |
           validation_tap="$RUNNER_TEMP/homebrew-tap"
           git clone --no-hardlinks "$GITHUB_WORKSPACE" "$validation_tap"
-          cp Formula/gitvaulty.rb "$validation_tap/Formula/gitvaulty.rb"
           brew tap --custom-remote divB0/gitvaulty-validation "$validation_tap"
+          cp Formula/gitvaulty.rb "$(brew --repo divB0/gitvaulty-validation)/Formula/gitvaulty.rb"
       - if: steps.changes.outputs.changed == 'true'
         run: brew install --build-from-source divB0/gitvaulty-validation/gitvaulty
       - if: steps.changes.outputs.changed == 'true'
